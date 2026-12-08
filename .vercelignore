@@ -1,0 +1,15 @@
+# Abaikan file lokal dan aset khusus training agar bundle Vercel Serverless tetap sangat ringan
+.venv/
+.agents/
+__pycache__/
+datasets/
+artifacts/reports/
+scripts/
+dataset_sms_spam.csv
+lstm_spam_detector.py
+train_model.py
+build_modern_supplement.py
+download_datasets.py
+prepare_dataset.py
+Link Dataset.txt
+Link Code Program (Google Colab).txt

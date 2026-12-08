@@ -1,0 +1,35 @@
+# Virtual environments & Python caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+
+# Local environment, AI agent folders & CLI metadata
+.env
+.env.*
+.vercel/
+.agents/
+.claude/
+.cursor/
+
+# Private notes, raw datasets & offline training scripts
+Link Code Program (Google Colab).txt
+Link Dataset.txt
+datasets/
+dataset_sms_spam.csv
+lstm_spam_detector.py
+train_model.py
+build_modern_supplement.py
+download_datasets.py
+prepare_dataset.py
+scripts/
+artifacts/reports/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

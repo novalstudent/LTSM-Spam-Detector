@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SpamGuard ID — Pemeriksa Pesan SMS &amp; WhatsApp</title>
+  <meta
+    name="description"
+    content="Periksa pesan SMS dan WhatsApp Bahasa Indonesia ke dalam kategori Aman, Penipuan, atau Promo menggunakan model Bidirectional LSTM."
+  />
+  <link rel="icon" type="image/svg+xml" href="/icons/shield.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell masthead-row">
+      <div class="wordmark-group">
+        <a href="/" class="wordmark">
+          <span class="icon icon-md wordmark-icon" data-icon="shield" aria-hidden="true"></span>
+          <span>SpamGuard ID</span>
+        </a>
+        <span class="wordmark-sep" aria-hidden="true">·</span>
+        <span class="creator-byline">Model oleh Noval Aditya</span>
+      </div>
+
+      <nav class="masthead-nav" aria-label="Navigasi utama">
+        <a href="#metodologi" class="nav-text-link">Tentang model</a>
+        <button
+          type="button"
+          id="themeToggle"
+          class="theme-btn"
+          aria-label="Ubah tema tampilan"
+          title="Ubah tema Terang atau Gelap"
+        >
+          <span class="icon icon-sm" id="themeIcon" data-icon="moon" aria-hidden="true"></span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell main-flow">
+    <!-- Focused Heading -->
+    <section class="lead">
+      <h1>Periksa keaslian pesan SMS &amp; WhatsApp</h1>
+      <p class="lead-desc">
+        Tempel isi pesan yang Anda terima untuk membedakan percakapan normal, indikasi penipuan
+        (phishing .APK, judi online, pinjol ilegal), dan pesan promosi komersial.
+      </p>
+    </section>
+
+    <!-- Primary Workbench Surface -->
+    <section class="composer-section" aria-label="Formulir pemeriksaan pesan">
+      <div class="composer">
+        <label for="messageInput" class="sr-only">Isi pesan SMS atau WhatsApp</label>
+        <textarea
+          id="messageInput"
+          class="composer-input"
+          rows="6"
+          maxlength="4000"
+          spellcheck="false"
+          placeholder="Tempel atau ketik isi pesan di sini..."
+        ></textarea>
+
+        <div class="composer-toolbar">
+          <div class="toolbar-left">
+            <button type="button" id="pasteBtn" class="btn-subtle">
+              <span class="icon icon-sm" data-icon="clipboard-paste" aria-hidden="true"></span>
+              <span>Tempel</span>
+            </button>
+            <button type="button" id="clearBtn" class="btn-subtle">
+              <span class="icon icon-sm" data-icon="trash-2" aria-hidden="true"></span>
+              <span>Bersihkan</span>
+            </button>
+            <span class="char-count mono" id="charCounter" aria-live="off">0 / 4000</span>
+          </div>
+
+          <button type="button" id="analyzeBtn" class="btn-primary">
+            <span class="icon icon-sm" data-icon="search" aria-hidden="true"></span>
+            <span id="analyzeBtnLabel">Periksa pesan</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="error-inline" id="errorBanner" role="alert" hidden>
+        <span class="icon icon-sm" data-icon="alert-triangle" aria-hidden="true"></span>
+        <span id="errorMessage">Terjadi kesalahan saat memproses pesan.</span>
+      </div>
+
+      <!-- Quiet Contextual Example Triggers -->
+      <div class="samples-row" id="presetsGrid" aria-label="Contoh pesan untuk pengujian cepat">
+        <span class="samples-label">Coba contoh:</span>
+        <button type="button" class="sample-link" data-preset="normal_courier">Kurir paket</button>
+        <button type="button" class="sample-link" data-preset="normal_otp">Kode OTP bank</button>
+        <button type="button" class="sample-link" data-preset="scam_apk">Undangan .APK</button>
+        <button type="button" class="sample-link" data-preset="scam_judol">Slot leetspeak</button>
+        <button type="button" class="sample-link" data-preset="scam_pinjol">Pinjol ilegal</button>
+        <button type="button" class="sample-link" data-preset="promo_marketplace">Promo belanja</button>
+      </div>
+    </section>
+
+    <!-- Analysis Result Dossier (Hidden until an actual analysis runs) -->
+    <section
+      class="result-section"
+      id="resultSection"
+      aria-label="Hasil analisis pesan"
+      aria-live="polite"
+      hidden
+    >
+      <div class="verdict-header" id="verdictHeader" data-category="normal">
+        <div class="verdict-top-row">
+          <div class="verdict-heading-group">
+            <span class="icon icon-verdict verdict-icon" id="verdictIcon" data-icon="shield-check" aria-hidden="true"></span>
+            <h2 id="verdictTitle">Aman / Normal</h2>
+          </div>
+
+          <div class="verdict-figures">
+            <span class="verdict-conf mono" id="verdictConfidence">0,00%</span>
+            <span class="verdict-latency mono" id="latencyValue">0 ms</span>
+          </div>
+        </div>
+        <p class="verdict-rec" id="verdictRecommendation"></p>
+      </div>
+
+      <!-- 3-Class Probability Readout -->
+      <div class="dossier-block">
+        <h3 class="block-heading">Distribusi probabilitas</h3>
+        <div class="prob-table">
+          <div class="prob-row">
+            <span class="prob-label">Aman / Normal</span>
+            <div class="prob-track" aria-hidden="true">
+              <div class="prob-bar bar-normal" id="probNormalBar"></div>
+            </div>
+            <span class="prob-num mono" id="probNormalVal">0,00%</span>
+          </div>
+
+          <div class="prob-row">
+            <span class="prob-label">Penipuan / Scam</span>
+            <div class="prob-track" aria-hidden="true">
+              <div class="prob-bar bar-penipuan" id="probPenipuanBar"></div>
+            </div>
+            <span class="prob-num mono" id="probPenipuanVal">0,00%</span>
+          </div>
+
+          <div class="prob-row">
+            <span class="prob-label">Promo</span>
+            <div class="prob-track" aria-hidden="true">
+              <div class="prob-bar bar-promo" id="probPromoBar"></div>
+            </div>
+            <span class="prob-num mono" id="probPromoVal">0,00%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Forensic Signals -->
+      <div class="dossier-block">
+        <div class="block-heading-row">
+          <h3 class="block-heading">Sinyal teks terdeteksi</h3>
+          <span class="block-meta mono" id="signalCount">0 sinyal</span>
+        </div>
+        <div class="signals-list" id="signalChips"></div>
+      </div>
+
+      <!-- Technical Tokenization Disclosure -->
+      <details class="nlp-details">
+        <summary class="nlp-toggle">
+          <span>Lihat hasil normalisasi teks &amp; token Bi-LSTM</span>
+          <span class="nlp-toggle-meta">
+            <span class="mono" id="tokenStat">0 / 60 token</span>
+            <span class="icon icon-xs chevron" data-icon="chevron-down" aria-hidden="true"></span>
+          </span>
+        </summary>
+        <div class="nlp-content">
+          <p class="nlp-note">
+            Teks dinormalisasi dari singkatan, <em>leetspeak</em>, dan pola khusus sebelum masuk ke lapisan Embedding.
+          </p>
+          <div class="token-stream mono" id="cleanedTextView"></div>
+        </div>
+      </details>
+    </section>
+
+    <!-- Local Browser History (Hidden when empty) -->
+    <section class="history-section" id="historySection" aria-label="Riwayat pemeriksaan lokal" hidden>
+      <div class="section-top">
+        <h2>Riwayat pemeriksaan</h2>
+        <button type="button" id="clearHistoryBtn" class="text-action-btn">Hapus riwayat</button>
+      </div>
+      <ul class="history-list" id="historyList"></ul>
+    </section>
+
+    <!-- Editorial Model Colophon -->
+    <section class="specs-section" id="metodologi" aria-label="Spesifikasi model dan dataset">
+      <div class="section-top">
+        <h2>Tentang model &amp; dataset</h2>
+      </div>
+      <dl class="spec-list">
+        <div class="spec-row">
+          <dt>Arsitektur</dt>
+          <dd id="specArch">Embedding(96, mask_zero) -&gt; Bi-LSTM(64x2 + MeanPool) -&gt; Dense(64, ReLU) -&gt; Softmax(3)</dd>
+        </div>
+        <div class="spec-row">
+          <dt>Parameter &amp; ukuran</dt>
+          <dd class="mono" id="specParams">496.515 parameter · 1,76 MB</dd>
+        </div>
+        <div class="spec-row">
+          <dt>Evaluasi data uji (unseen)</dt>
+          <dd class="mono" id="specMetrics">Akurasi 93,51% · Macro F1 93,18% · Recall Penipuan 100%</dd>
+        </div>
+        <div class="spec-row">
+          <dt>Korpus latih</dt>
+          <dd id="specDataset">1.540 pesan bersih unik (CC BY-SA 4.0 Rahmi &amp; Wibisono + suplemen SMS/WA modern Indonesia)</dd>
+        </div>
+        <div class="spec-row">
+          <dt>Privasi</dt>
+          <dd>Pesan tidak disimpan di server. Riwayat pemeriksaan hanya tersimpan secara lokal di browser Anda.</dd>
+        </div>
+      </dl>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-row">
+      <span>SpamGuard ID — Model Bi-LSTM dibuat oleh Noval Aditya</span>
+      <span>Dataset dasar: CC BY-SA 4.0</span>
+    </div>
+  </footer>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>

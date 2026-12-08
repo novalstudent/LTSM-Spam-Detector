@@ -1,0 +1,59 @@
+{
+  "model_name": "bilstm_spam_detector_3class",
+  "engine": "pure_numpy_vectorized_bilstm",
+  "numpy_version": "2.5.5",
+  "model_file": "bilstm_spam_3class.npz",
+  "tokenizer_file": "tokenizer.json",
+  "trained_at_utc": "2026-12-08T15:55:07.266981+00:00",
+  "preprocessing_version": "v2_signals_leetspeak_slang",
+  "vocab_size": 4140,
+  "actual_train_vocab": 4139,
+  "max_len": 60,
+  "embed_dim": 96,
+  "lstm_units": 64,
+  "hidden_dim": 64,
+  "total_parameters": 496515,
+  "oov_token": "<OOV>",
+  "classes": {
+    "0": {
+      "key": "normal",
+      "display": "Aman / Normal"
+    },
+    "1": {
+      "key": "penipuan",
+      "display": "Penipuan / Scam"
+    },
+    "2": {
+      "key": "promo",
+      "display": "Promo"
+    }
+  },
+  "dataset": {
+    "source_file": "datasets\\prepared\\dataset_enriched_multiclass.csv",
+    "total_clean_unique": 1540,
+    "train_size": 1078,
+    "val_size": 231,
+    "test_size": 231
+  },
+  "metrics_test": {
+    "accuracy": 0.9351,
+    "macro_f1": 0.9318,
+    "weighted_f1": 0.9349,
+    "era_breakdown": {
+      "classic": {
+        "count": 171,
+        "accuracy": 0.9298,
+        "macro_f1": 0.9174
+      },
+      "modern": {
+        "count": 60,
+        "accuracy": 0.95,
+        "macro_f1": 0.9436
+      }
+    }
+  },
+  "artifact_sizes": {
+    "model_mb": 1.76,
+    "tokenizer_kb": 63.9
+  }
+}
