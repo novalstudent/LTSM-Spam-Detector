@@ -50,42 +50,6 @@ Aplikasi web deteksi pesan SMS dan WhatsApp berbahasa Indonesia berbasis **Bidir
 └── .gitignore                    # Mengecualikan .venv & cache dari GitHub
 ```
 
----
-
-## Menjalankan di Lokal
-
-```powershell
-# Jalankan server lokal (Frontend + API)
-.\.venv\Scripts\python.exe -m uvicorn api.index:app --reload --port 8000
-```
-
-Lalu buka browser ke `http://127.0.0.1:8000`.
-
-## Pengamanan Produksi (Vercel)
-- Dokumentasi Swagger (`/api/docs`) dan skema `/api/openapi.json` **otomatis dinonaktifkan (`404`)** saat berjalan di environment Vercel (`VERCEL=1`), dan hanya aktif saat pengembangan lokal.
-- Endpoint `POST /api/predict` dilindungi oleh **Sliding-Window Rate Limiter per IP** (maksimal 25 permintaan per 60 detik per IP -> `HTTP 429`) serta pembatasan panjang pesan (`4.000` karakter) dan kebijakan CORS ketat.
-
----
-
-## Panduan Push ke GitHub & Deploy Gratis ke Vercel
-
-### 1. Push ke Repositori GitHub
-```powershell
-git init
-git add .
-git commit -m "Initial release: SpamGuard ID Bi-LSTM 3-class web app"
-git branch -M main
-git remote add origin https://github.com/vall-clay/LTSM-Spam-Detector.git
-git push -u origin main
-```
-
-> Catatan: Folder lokal seperti `.venv/`, dataset mentah, catatan link pribadi, dan skrip training diabaikan oleh `.gitignore`, sedangkan bobot model ringan di `artifacts/model/` (`1,82 MB`) ikut terunggah agar Vercel dapat langsung memuat model saat runtime.
-
-### 2. Deploy Gratis di Vercel
-1. Masuk ke [vercel.com](https://vercel.com) menggunakan akun GitHub Anda.
-2. Klik **Add New -> Project**, lalu pilih repositori `vall-clay/LTSM-Spam-Detector`.
-3. Biarkan **Root Directory** di `./` — `vercel.json` dan `requirements.txt` sudah dikonfigurasi siap pakai.
-4. Klik **Deploy** dan tunggu sekitar 30–60 detik hingga URL publik `https://<nama-proyek>.vercel.app` aktif.
 
 ---
 
