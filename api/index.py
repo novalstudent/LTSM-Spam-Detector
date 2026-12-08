@@ -5,7 +5,7 @@ from collections import deque
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import APIRouter, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -133,7 +133,10 @@ app.add_middleware(
 )
 
 
-@app.get("/api/health")
+router = APIRouter()
+
+
+@router.get("/health")
 def health_check() -> dict[str, Any]:
     svc = get_detector()
     return {
@@ -143,7 +146,7 @@ def health_check() -> dict[str, Any]:
     }
 
 
-@app.get("/api/model-info")
+@router.get("/model-info")
 def model_info() -> dict[str, Any]:
     svc = get_detector()
     cfg = svc.config
@@ -166,7 +169,7 @@ def model_info() -> dict[str, Any]:
     }
 
 
-@app.post("/api/predict")
+@router.post("/predict")
 def predict_message(payload: PredictRequest, request: Request) -> dict[str, Any]:
     _enforce_rate_limit(request)
 
@@ -188,6 +191,11 @@ def predict_message(payload: PredictRequest, request: Request) -> dict[str, Any]
         "recommendation": RECOMMENDATIONS.get(result["label_key"], ""),
     }
 
+
+# Daftarkan rute di /api/* dan juga tanpa prefix, karena Vercel dapat meneruskan
+# path ke fungsi Python dengan atau tanpa awalan /api.
+app.include_router(router, prefix="/api")
+app.include_router(router)
 
 if PUBLIC_DIR.exists():
     app.mount("/", StaticFiles(directory=str(PUBLIC_DIR), html=True), name="public")
